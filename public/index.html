@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>User Management</title>
+
+<style>
+body{
+font-family: Arial;
+margin:40px;
+}
+
+input,button{
+padding:8px;
+margin:5px;
+}
+
+table{
+border-collapse: collapse;
+margin-top:20px;
+}
+
+th,td{
+border:1px solid #ddd;
+padding:8px;
+}
+</style>
+
+</head>
+
+<body>
+
+<h2>User Management Dashboard</h2>
+
+<h3>Add User</h3>
+<input id="name" placeholder="Name">
+<input id="email" placeholder="Email">
+<button onclick="addUser()">Add User</button>
+
+<br><br>
+
+<h3>Find User by ID</h3>
+<input id="searchId" placeholder="Enter ID">
+<button onclick="getUser()">Search</button>
+
+<p id="singleUser"></p>
+
+<h3>Update User</h3>
+<input id="updateId" placeholder="User ID">
+<input id="updateName" placeholder="New Name">
+<input id="updateEmail" placeholder="New Email">
+<button onclick="updateUser()">Update</button>
+
+<h3>Users List</h3>
+
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Name</th>
+<th>Email</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody id="userTable"></tbody>
+
+</table>
+
+<script>
+
+const API = "/users";
+
+function loadUsers(){
+fetch(API)
+.then(res=>res.json())
+.then(data=>{
+
+let rows="";
+
+data.forEach(user=>{
+
+rows += `
+<tr>
+<td>${user.id}</td>
+<td>${user.name}</td>
+<td>${user.email}</td>
+<td>
+<button onclick="deleteUser(${user.id})">Delete</button>
+</td>
+</tr>
+`;
+
+});
+
+document.getElementById("userTable").innerHTML = rows;
+
+});
+}
+
+
+function addUser(){
+
+const name=document.getElementById("name").value;
+const email=document.getElementById("email").value;
+
+fetch(API,{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({name,email})
+})
+.then(()=>loadUsers());
+
+}
+
+
+function deleteUser(id){
+
+fetch(API+"/"+id,{
+method:"DELETE"
+})
+.then(()=>loadUsers());
+
+}
+
+
+function getUser(){
+
+const id=document.getElementById("searchId").value;
+
+fetch(API+"/"+id)
+.then(res=>res.json())
+.then(user=>{
+
+document.getElementById("singleUser").innerHTML =
+"User: "+user.name+" ("+user.email+")";
+
+});
+
+}
+
+
+function updateUser(){
+
+const id=document.getElementById("updateId").value;
+const name=document.getElementById("updateName").value;
+const email=document.getElementById("updateEmail").value;
+
+fetch(API+"/"+id,{
+method:"PUT",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({name,email})
+})
+.then(()=>loadUsers());
+
+}
+
+
+loadUsers();
+
+</script>
+
+</body>
+</html>
